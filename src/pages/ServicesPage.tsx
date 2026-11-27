@@ -2,6 +2,7 @@ import {useState} from 'react';
 import {ArrowRight, Check} from 'lucide-react';
 import {PageId} from '../types';
 import {AUTOMATION_SCENES, SERVICE_PILLARS} from '../data/content';
+import {FaqSection} from '../components/FaqSection';
 
 interface ServicesPageProps {
   onNavigate: (page: PageId) => void;
@@ -187,6 +188,9 @@ export function ServicesPage({onNavigate}: ServicesPageProps) {
             </div>
           </div>
         </section>
+
+        {/* Installation FAQ */}
+        <FaqSection onNavigate={onNavigate} embedded />
 
         {/* Bottom CTA */}
         <div className="rounded-xl bg-[#13151A] border border-white/[0.08] p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">

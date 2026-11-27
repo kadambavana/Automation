@@ -2,6 +2,7 @@ import {ArrowRight, ShieldCheck, Sliders, Zap} from 'lucide-react';
 import {PageId, ProductCategory} from '../types';
 import {SERVICE_PILLARS, TESTIMONIALS, VALUE_PROPOSITIONS} from '../data/content';
 import {SafeImage} from '../components/SafeImage';
+import {FaqSection} from '../components/FaqSection';
 
 interface HomePageProps {
   onNavigate: (page: PageId) => void;
@@ -314,7 +315,10 @@ export function HomePage({onNavigate, onSelectCategory}: HomePageProps) {
         </div>
       </section>
 
-      {/* 5. Final Consultation CTA */}
+      {/* 5. Installation FAQ */}
+      <FaqSection onNavigate={onNavigate} />
+
+      {/* 6. Final Consultation CTA */}
       <section className="py-16 lg:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="rounded-2xl bg-[#13151A] border border-white/[0.08] p-8 sm:p-12 flex flex-col lg:flex-row lg:items-center justify-between gap-8">

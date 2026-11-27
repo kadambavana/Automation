@@ -1,7 +1,8 @@
-import {useEffect, useState} from 'react';
+import {useCallback, useEffect, useState} from 'react';
 import {PageId, ProductCategory, ProductItem} from './types';
 import {Navbar} from './components/Navbar';
 import {Footer} from './components/Footer';
+import {Toast, ToastMessage} from './components/Toast';
 import {HomePage} from './pages/HomePage';
 import {ProductsPage} from './pages/ProductsPage';
 import {ServicesPage} from './pages/ServicesPage';
@@ -20,6 +21,7 @@ export default function App() {
   const [currentPage, setCurrentPage] = useState<PageId>(() => getPageFromHash());
   const [selectedCategory, setSelectedCategory] = useState<ProductCategory | 'All'>('All');
   const [preselectedProducts, setPreselectedProducts] = useState<string[]>([]);
+  const [toast, setToast] = useState<ToastMessage | null>(null);
 
   useEffect(() => {
     const onHashChange = () => {
@@ -49,6 +51,18 @@ export default function App() {
     navigate('enquiry');
   };
 
+  const showToast = useCallback((payload: {title: string; description: string}) => {
+    setToast({
+      id: Date.now(),
+      title: payload.title,
+      description: payload.description,
+    });
+  }, []);
+
+  const dismissToast = useCallback(() => {
+    setToast(null);
+  }, []);
+
   return (
     <div className="min-h-screen flex flex-col bg-[#0B0C0E] text-[#F4F4F0]">
       <Navbar currentPage={currentPage} onNavigate={navigate} />
@@ -70,12 +84,14 @@ export default function App() {
           <EnquiryPage
             preselectedItems={preselectedProducts}
             onClearPreselected={() => setPreselectedProducts([])}
+            onNotify={showToast}
           />
         )}
         {currentPage === 'contact' && <ContactPage />}
       </main>
 
       <Footer onNavigate={navigate} />
+      <Toast toast={toast} onDismiss={dismissToast} />
     </div>
   );
 }

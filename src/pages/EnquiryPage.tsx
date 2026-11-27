@@ -5,6 +5,7 @@ import {BENGALURU_AREAS, CONTACT_INFO} from '../data/content';
 interface EnquiryPageProps {
   preselectedItems: string[];
   onClearPreselected: () => void;
+  onNotify?: (toast: {title: string; description: string}) => void;
 }
 
 const PROPERTY_TYPES = ['Apartment', 'Villa', 'Commercial'] as const;
@@ -43,7 +44,11 @@ interface SubmissionResult {
   emailed: boolean;
 }
 
-export function EnquiryPage({preselectedItems, onClearPreselected}: EnquiryPageProps) {
+export function EnquiryPage({
+  preselectedItems,
+  onClearPreselected,
+  onNotify,
+}: EnquiryPageProps) {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
@@ -140,17 +145,27 @@ export function EnquiryPage({preselectedItems, onClearPreselected}: EnquiryPageP
       }
 
       if (response.ok && data?.ok && data.referenceId) {
+        const resolvedAt =
+          data.submittedAt ||
+          `${new Date().toLocaleString('en-IN', {
+            timeZone: 'Asia/Kolkata',
+            dateStyle: 'full',
+            timeStyle: 'short',
+          })} IST`;
+        const resolvedRecipient = data.recipientEmail || CONTACT_INFO.email;
+        const resolvedEmailed = Boolean(data.emailed);
+
         setSubmissionResult({
           referenceId: data.referenceId,
-          submittedAt:
-            data.submittedAt ||
-            `${new Date().toLocaleString('en-IN', {
-              timeZone: 'Asia/Kolkata',
-              dateStyle: 'full',
-              timeStyle: 'short',
-            })} IST`,
-          recipientEmail: data.recipientEmail || CONTACT_INFO.email,
-          emailed: Boolean(data.emailed),
+          submittedAt: resolvedAt,
+          recipientEmail: resolvedRecipient,
+          emailed: resolvedEmailed,
+        });
+        onNotify?.({
+          title: 'Quote request submitted',
+          description: resolvedEmailed
+            ? `Ref ${data.referenceId} · Emailed to ${resolvedRecipient}`
+            : `Ref ${data.referenceId} · Saved for ${resolvedRecipient}`,
         });
         window.scrollTo({top: 0, behavior: 'smooth'});
         return;
@@ -162,11 +177,16 @@ export function EnquiryPage({preselectedItems, onClearPreselected}: EnquiryPageP
         dateStyle: 'full',
         timeStyle: 'short',
       })} IST`;
+      const fallbackRef = `HJOT-BLR-${Math.floor(1000 + Math.random() * 9000)}`;
       setSubmissionResult({
-        referenceId: `HJOT-BLR-${Math.floor(1000 + Math.random() * 9000)}`,
+        referenceId: fallbackRef,
         submittedAt: fallbackDate,
         recipientEmail: CONTACT_INFO.email,
         emailed: false,
+      });
+      onNotify?.({
+        title: 'Quote request submitted',
+        description: `Ref ${fallbackRef} · Ready to email to ${CONTACT_INFO.email}`,
       });
       window.scrollTo({top: 0, behavior: 'smooth'});
     } catch {
@@ -175,11 +195,16 @@ export function EnquiryPage({preselectedItems, onClearPreselected}: EnquiryPageP
         dateStyle: 'full',
         timeStyle: 'short',
       })} IST`;
+      const fallbackRef = `HJOT-BLR-${Math.floor(1000 + Math.random() * 9000)}`;
       setSubmissionResult({
-        referenceId: `HJOT-BLR-${Math.floor(1000 + Math.random() * 9000)}`,
+        referenceId: fallbackRef,
         submittedAt: fallbackDate,
         recipientEmail: CONTACT_INFO.email,
         emailed: false,
+      });
+      onNotify?.({
+        title: 'Quote request submitted',
+        description: `Ref ${fallbackRef} · Ready to email to ${CONTACT_INFO.email}`,
       });
       window.scrollTo({top: 0, behavior: 'smooth'});
     } finally {

@@ -228,3 +228,67 @@ export const CONTACT_INFO = {
   hoursWeekday: 'Monday – Saturday: 9:30 AM – 7:00 PM IST',
   hoursSunday: 'Sunday: Experience Studio visits by appointment',
 };
+
+export const FAQ_ITEMS: {
+  id: string;
+  category: 'Installation & Wiring' | 'Reliability & Power' | 'Warranty & Support';
+  question: string;
+  answer: string;
+}[] = [
+  {
+    id: 'faq-retrofit-chiseling',
+    category: 'Installation & Wiring',
+    question: 'Do I need to chisel walls or rewire my occupied Bengaluru apartment?',
+    answer:
+      'No. For completed and occupied homes, we install compact retrofit relay modules behind your existing modular switchboards or swap in flush glass touch panels that fit standard 4M, 6M, and 8M Indian concealed boxes. There is zero masonry work or dust, and a typical 2BHK or 3BHK installation finishes within 1 day.',
+  },
+  {
+    id: 'faq-neutral-wire',
+    category: 'Installation & Wiring',
+    question: 'What if my existing switchboards do not have a neutral wire?',
+    answer:
+      'During our initial site audit, our engineer checks every switchboard for neutral availability. Where neutral drops are absent in older apartments, we either pull a clean neutral wire through existing conduit or deploy certified no-neutral dimming/relay modules matched to your LED load.',
+  },
+  {
+    id: 'faq-internet-outage',
+    category: 'Reliability & Power',
+    question: 'Will my lights, fans, and switches still work if broadband or Wi-Fi goes down?',
+    answer:
+      'Yes. Physical wall switches and touch panels always work directly like conventional switches. In addition, our Edge Hub runs Zigbee and local-intranet scenes inside your home network in under 40 ms—so schedules, motion sensors, and local app control keep functioning without active internet.',
+  },
+  {
+    id: 'faq-bescom-inverter',
+    category: 'Reliability & Power',
+    question: 'How does the system handle BESCOM power cuts and inverter switchovers?',
+    answer:
+      'Every hjot switch panel and relay includes 440V surge tolerance and configurable power-restore memory—so a midnight grid flicker will not turn every bedroom light on unexpectedly. We also map your Edge Hub, Wi-Fi router, and smart locks onto your UPS or inverter backup circuit.',
+  },
+  {
+    id: 'faq-existing-appliances',
+    category: 'Installation & Wiring',
+    question: 'Can you automate existing split ACs, ceiling fans, and geysers without replacing them?',
+    answer:
+      'Yes. We connect split and VRV air conditioners using room-mounted IR/RS-485 climate controllers, automate heavy 16A geysers and kitchen appliances with rated smart relays, and control ceiling fan speeds cleanly without replacing your existing appliances.',
+  },
+  {
+    id: 'faq-family-manual-use',
+    category: 'Reliability & Power',
+    question: 'Do elderly parents or guests need a smartphone app to operate the house?',
+    answer:
+      'Not at all. Every room keeps intuitive physical wall switches or clearly labeled capacitive touch panels for everyday lighting and fans. Voice commands (Alexa or Google Home) and the mobile app are optional layers on top of reliable wall control.',
+  },
+  {
+    id: 'faq-timeline',
+    category: 'Warranty & Support',
+    question: 'How long does a typical installation take from consultation to handover?',
+    answer:
+      'After your site walkthrough, we deliver an itemized quote within 48 hours. Occupied apartment retrofits take 1–2 days, while new-build villas take 3–5 days coordinated alongside your electrical contractor and interior schedule.',
+  },
+  {
+    id: 'faq-warranty-sla',
+    category: 'Warranty & Support',
+    question: 'What warranty and after-sales support do you provide in Bengaluru?',
+    answer:
+      'All hardware carries 1–3 year manufacturer OEM warranties, backed by hjot’s 2-year installation workmanship warranty at zero labor cost. If you change routers or need scene adjustments, our Indiranagar desk provides remote diagnostics within 2 hours and on-site dispatch across Bengaluru within 24 business hours.',
+  },
+];

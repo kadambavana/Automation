@@ -58,3 +58,12 @@ export interface ProcessStep {
   timeline: string;
   description: string;
 }
+
+export type FaqCategory = 'Installation & Wiring' | 'Reliability & Power' | 'Warranty & Support';
+
+export interface FaqItem {
+  id: string;
+  category: FaqCategory;
+  question: string;
+  answer: string;
+}
