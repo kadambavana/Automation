@@ -1,4 +1,4 @@
-import {AutomationScene, ProcessStep, ServicePillar, TestimonialItem} from '../types';
+import type {AutomationScene, ProcessStep, ServicePillar, TestimonialItem} from '../types.ts';
 
 export const BENGALURU_AREAS = [
   'Nelamangala',

@@ -1,5 +1,5 @@
 import {FormEvent, useState} from 'react';
-import {CheckCircle2, RotateCcw} from 'lucide-react';
+import {Check, CheckCircle2, Copy, Mail, RotateCcw} from 'lucide-react';
 import {BENGALURU_AREAS, CONTACT_INFO} from '../data/content';
 
 interface EnquiryPageProps {
@@ -36,6 +36,13 @@ interface FormErrors {
   cityArea?: string;
 }
 
+interface SubmissionResult {
+  referenceId: string;
+  submittedAt: string;
+  recipientEmail: string;
+  emailed: boolean;
+}
+
 export function EnquiryPage({preselectedItems, onClearPreselected}: EnquiryPageProps) {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
@@ -52,7 +59,10 @@ export function EnquiryPage({preselectedItems, onClearPreselected}: EnquiryPageP
   const [budgetRange, setBudgetRange] = useState(BUDGET_RANGES[1]);
   const [projectNotes, setProjectNotes] = useState('');
   const [errors, setErrors] = useState<FormErrors>({});
-  const [submittedRef, setSubmittedRef] = useState<string | null>(null);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submissionResult, setSubmissionResult] = useState<SubmissionResult | null>(null);
+  const [copiedSummary, setCopiedSummary] = useState(false);
 
   const toggleInterest = (label: string) => {
     setSelectedInterests((prev) =>
@@ -79,21 +89,82 @@ export function EnquiryPage({preselectedItems, onClearPreselected}: EnquiryPageP
     return next;
   };
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) {
+      return;
+    }
+
     const validationErrors = validate();
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
+      setSubmitError(null);
       return;
     }
+
     setErrors({});
-    const code = `HJOT-BLR-${Math.floor(1000 + Math.random() * 9000)}`;
-    setSubmittedRef(code);
-    window.scrollTo({top: 0, behavior: 'smooth'});
+    setSubmitError(null);
+    setIsSubmitting(true);
+
+    try {
+      const response = await fetch('/api/enquiry', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          name: name.trim(),
+          phone: phone.trim(),
+          email: email.trim(),
+          cityArea: cityArea.trim(),
+          propertyType,
+          projectStage,
+          selectedInterests,
+          budgetRange,
+          projectNotes: projectNotes.trim(),
+        }),
+      });
+
+      const data = (await response.json().catch(() => null)) as
+        | {
+            ok?: boolean;
+            referenceId?: string;
+            submittedAt?: string;
+            recipientEmail?: string;
+            emailed?: boolean;
+            error?: string;
+          }
+        | null;
+
+      if (!response.ok || !data?.ok || !data.referenceId) {
+        setSubmitError(
+          data?.error || 'Could not submit your quote request right now. Please try again.',
+        );
+        return;
+      }
+
+      setSubmissionResult({
+        referenceId: data.referenceId,
+        submittedAt:
+          data.submittedAt ||
+          `${new Date().toLocaleString('en-IN', {
+            timeZone: 'Asia/Kolkata',
+            dateStyle: 'full',
+            timeStyle: 'short',
+          })} IST`,
+        recipientEmail: data.recipientEmail || CONTACT_INFO.email,
+        emailed: Boolean(data.emailed),
+      });
+      window.scrollTo({top: 0, behavior: 'smooth'});
+    } catch {
+      setSubmitError('Network error while submitting your quote request. Please try again.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleReset = () => {
-    setSubmittedRef(null);
+    setSubmissionResult(null);
+    setSubmitError(null);
+    setCopiedSummary(false);
     setName('');
     setPhone('');
     setEmail('');
@@ -103,7 +174,38 @@ export function EnquiryPage({preselectedItems, onClearPreselected}: EnquiryPageP
     onClearPreselected();
   };
 
-  if (submittedRef) {
+  if (submissionResult) {
+    const scopeText =
+      selectedInterests.length > 0 ? selectedInterests.join(', ') : 'General Consultation';
+    const formattedEmailBody = [
+      `Reference ID: ${submissionResult.referenceId}`,
+      `Submission Date: ${submissionResult.submittedAt}`,
+      ``,
+      `Name: ${name}`,
+      `Phone / WhatsApp: ${phone}`,
+      `Email: ${email}`,
+      `City / Area: ${cityArea}`,
+      `Property Type: ${propertyType}`,
+      `Project Stage: ${projectStage}`,
+      `Budget Range: ${budgetRange}`,
+      `Interested Products / Services: ${scopeText}`,
+      `Project Notes: ${projectNotes || 'None provided'}`,
+    ].join('\n');
+
+    const mailtoHref = `mailto:${encodeURIComponent(
+      submissionResult.recipientEmail,
+    )}?subject=${encodeURIComponent(
+      `New Quote Request (${submissionResult.referenceId}) — ${name}`,
+    )}&body=${encodeURIComponent(formattedEmailBody)}`;
+
+    const handleCopySummary = () => {
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(formattedEmailBody).catch(() => {});
+      }
+      setCopiedSummary(true);
+      setTimeout(() => setCopiedSummary(false), 2500);
+    };
+
     return (
       <div className="py-14 lg:py-20">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -112,21 +214,50 @@ export function EnquiryPage({preselectedItems, onClearPreselected}: EnquiryPageP
               <CheckCircle2 className="w-8 h-8 text-[#E5A93C] shrink-0 mt-0.5" />
               <div className="space-y-2">
                 <p className="font-mono text-xs text-[#E5A93C] tabular-nums">
-                  Reference ID: {submittedRef}
+                  Reference ID: {submissionResult.referenceId} · {submissionResult.submittedAt}
                 </p>
                 <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#F4F4F0]">
                   Consultation request received.
                 </h1>
-                <p className="text-sm sm:text-base text-[#A1A6B0] leading-relaxed">
-                  Thank you, <span className="text-[#F4F4F0] font-medium">{name}</span>. A Bengaluru
-                  systems engineer will reach out on{' '}
-                  <span className="text-[#F4F4F0] font-medium tabular-nums">{phone}</span> within 4
-                  business hours to schedule your site walkthrough or floor-plan review.
-                </p>
+                {submissionResult.emailed ? (
+                  <p className="text-sm sm:text-base text-[#A1A6B0] leading-relaxed">
+                    Thank you, <span className="text-[#F4F4F0] font-medium">{name}</span>. Your
+                    quote data and submission date have been emailed to{' '}
+                    <span className="text-[#F4F4F0] font-medium">
+                      {submissionResult.recipientEmail}
+                    </span>
+                    . A Bengaluru systems engineer will reach out on{' '}
+                    <span className="text-[#F4F4F0] font-medium tabular-nums">{phone}</span> within
+                    4 business hours.
+                  </p>
+                ) : (
+                  <p className="text-sm sm:text-base text-[#A1A6B0] leading-relaxed">
+                    Thank you, <span className="text-[#F4F4F0] font-medium">{name}</span>. Your
+                    quote request is prepared for{' '}
+                    <span className="text-[#F4F4F0] font-medium">
+                      {submissionResult.recipientEmail}
+                    </span>
+                    . Click &ldquo;Email Quote Data&rdquo; below to send the formatted request via
+                    your mail app (or configure SMTP settings on the server for automatic
+                    dispatch).
+                  </p>
+                )}
               </div>
             </div>
 
             <div className="p-5 rounded-xl bg-[#0B0C0E] border border-white/[0.08] grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+              <div>
+                <p className="text-xs text-[#8E94A0]">Submission Date</p>
+                <p className="text-[#F4F4F0] font-medium mt-0.5 tabular-nums">
+                  {submissionResult.submittedAt}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs text-[#8E94A0]">Recipient Contact Email</p>
+                <p className="text-[#F4F4F0] font-medium mt-0.5">
+                  {submissionResult.recipientEmail}
+                </p>
+              </div>
               <div>
                 <p className="text-xs text-[#8E94A0]">Locality &amp; Property</p>
                 <p className="text-[#F4F4F0] font-medium mt-0.5">
@@ -147,15 +278,36 @@ export function EnquiryPage({preselectedItems, onClearPreselected}: EnquiryPageP
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-4 pt-2">
+            <div className="flex flex-wrap items-center gap-3 pt-2">
+              {!submissionResult.emailed && (
+                <a
+                  href={mailtoHref}
+                  className="inline-flex items-center gap-2 px-5 py-3 text-sm font-semibold text-[#0B0C0E] bg-[#E5A93C] hover:bg-[#EEB955] rounded-lg transition-colors whitespace-nowrap"
+                >
+                  <Mail className="w-4 h-4" />
+                  Email Quote Data to {submissionResult.recipientEmail}
+                </a>
+              )}
               <a
                 href={CONTACT_INFO.whatsappHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-5 py-3 text-sm font-semibold text-[#0B0C0E] bg-[#E5A93C] hover:bg-[#EEB955] rounded-lg transition-colors whitespace-nowrap"
+                className={`px-5 py-3 text-sm font-semibold rounded-lg transition-colors whitespace-nowrap ${
+                  submissionResult.emailed
+                    ? 'text-[#0B0C0E] bg-[#E5A93C] hover:bg-[#EEB955]'
+                    : 'text-[#F4F4F0] border border-white/15 hover:border-white/30'
+                }`}
               >
                 Share Floor Plan on WhatsApp
               </a>
+              <button
+                type="button"
+                onClick={handleCopySummary}
+                className="inline-flex items-center gap-2 px-4 py-3 text-sm font-medium text-[#F4F4F0] border border-white/15 hover:border-white/30 rounded-lg transition-colors cursor-pointer"
+              >
+                {copiedSummary ? <Check className="w-4 h-4 text-[#E5A93C]" /> : <Copy className="w-4 h-4" />}
+                {copiedSummary ? 'Copied' : 'Copy Details'}
+              </button>
               <button
                 type="button"
                 onClick={handleReset}
@@ -445,15 +597,25 @@ export function EnquiryPage({preselectedItems, onClearPreselected}: EnquiryPageP
                 />
               </div>
 
+              {submitError && (
+                <div
+                  role="alert"
+                  className="p-3.5 rounded-lg bg-red-950/40 border border-red-500/40 text-xs text-red-300"
+                >
+                  Error: {submitError}
+                </div>
+              )}
+
               <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <p className="text-xs text-[#8E94A0]">
-                  Your contact details are used strictly to prepare your consultation and quote.
+                  Sent directly to {CONTACT_INFO.email} for your consultation and quote.
                 </p>
                 <button
                   type="submit"
-                  className="px-7 py-3.5 text-sm font-semibold text-[#0B0C0E] bg-[#E5A93C] hover:bg-[#EEB955] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F4F4F0]"
+                  disabled={isSubmitting}
+                  className="px-7 py-3.5 text-sm font-semibold text-[#0B0C0E] bg-[#E5A93C] hover:bg-[#EEB955] disabled:opacity-60 disabled:cursor-not-allowed rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F4F4F0]"
                 >
-                  Submit Quote Request
+                  {isSubmitting ? 'Submitting Quote Request...' : 'Submit Quote Request'}
                 </button>
               </div>
             </form>
