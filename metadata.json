@@ -1,0 +1,6 @@
+{
+  "name": "hjot — Smart Home Automation in Bengaluru",
+  "description": "Custom wired and wireless home automation, smart switches, security, and climate control for apartments and villas in Bengaluru.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
