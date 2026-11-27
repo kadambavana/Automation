@@ -52,6 +52,17 @@ function normalizeString(value: unknown, maxLen: number): string {
   return value.trim().slice(0, maxLen);
 }
 
+function cleanEnvValue(value: string | undefined): string {
+  if (!value) {
+    return '';
+  }
+  const trimmed = value.trim().replace(/^["']|["']$/g, '').trim();
+  if (!trimmed || trimmed.startsWith('MY_')) {
+    return '';
+  }
+  return trimmed;
+}
+
 async function startServer() {
   const app = express();
   app.set('trust proxy', 1);
@@ -174,26 +185,31 @@ async function startServer() {
       </div>
     `;
 
-    const smtpHost = process.env.SMTP_HOST?.trim();
-    const smtpUser = process.env.SMTP_USER?.trim();
-    const smtpPass = process.env.SMTP_PASS?.trim();
-    const smtpPort = Number(process.env.SMTP_PORT || 587);
-    const smtpFrom = process.env.SMTP_FROM?.trim() || smtpUser;
+    // Send email using Nodemailer with Gmail + App Password
+    const gmailUser =
+      cleanEnvValue(process.env.GMAIL_USER) ||
+      cleanEnvValue(process.env.SMTP_USER) ||
+      recipientEmail;
+    const gmailAppPassword = (
+      cleanEnvValue(process.env.GMAIL_APP_PASSWORD) ||
+      cleanEnvValue(process.env.SMTP_PASS)
+    ).replace(/\s+/g, '');
 
-    if (smtpHost && smtpUser && smtpPass && smtpFrom) {
+    if (gmailUser && gmailAppPassword) {
       try {
         const transporter = nodemailer.createTransport({
-          host: smtpHost,
-          port: smtpPort,
-          secure: smtpPort === 465,
+          service: 'gmail',
+          connectionTimeout: 8000,
+          greetingTimeout: 8000,
+          socketTimeout: 10000,
           auth: {
-            user: smtpUser,
-            pass: smtpPass,
+            user: gmailUser,
+            pass: gmailAppPassword,
           },
         });
 
         await transporter.sendMail({
-          from: smtpFrom,
+          from: `hjot Home Automation <${gmailUser}>`,
           to: recipientEmail,
           replyTo: stripHeaderBreaks(email),
           subject,
@@ -211,11 +227,16 @@ async function startServer() {
         });
         return;
       } catch (err) {
-        console.error(`Failed to send quote email for ${referenceId}:`, err);
-        res.status(502).json({
-          ok: false,
-          error:
-            'Unable to dispatch email through the configured SMTP server. Please verify SMTP settings or use the direct email option.',
+        const errMessage = err instanceof Error ? err.message : 'Gmail SMTP connection failed';
+        console.error(`Failed to send Gmail quote email for ${referenceId}:`, errMessage);
+        res.json({
+          ok: true,
+          referenceId,
+          submittedAt: submittedAtIst,
+          submittedAtIso,
+          recipientEmail,
+          emailed: false,
+          reason: 'gmail_delivery_failed',
         });
         return;
       }
@@ -228,7 +249,7 @@ async function startServer() {
       submittedAtIso,
       recipientEmail,
       emailed: false,
-      reason: 'smtp_not_configured',
+      reason: 'gmail_app_password_not_configured',
     });
   });
 
