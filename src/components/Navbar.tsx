@@ -30,7 +30,7 @@ export function Navbar({currentPage, onNavigate}: NavbarProps) {
         <button
           type="button"
           onClick={() => handleNav('home')}
-          className="h-[50px] w-[65.2031px] border-[5px] border-[#060505] italic font-normal font-[Georgia] text-[29px] text-[#d9d1d3] tracking-tight hover:text-[#E5A93C] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5A93C] rounded-sm pl-[3px] pr-1 -ml-1 cursor-pointer"
+          className="h-[50px] w-[65.2031px] border-[5px] border-[#060505] not-italic font-normal font-[Arial] text-[29px] text-[#d9d1d3] tracking-tight hover:text-[#E5A93C] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E5A93C] rounded-sm pl-[3px] pr-1 -ml-1 cursor-pointer"
         >
           hjot
         </button>
