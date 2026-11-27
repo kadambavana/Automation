@@ -221,7 +221,7 @@ export const CONTACT_INFO = {
   mobileDisplay: '+91 9741492962',
   phoneHref: 'tel:+919741492962',
   whatsappHref:
-    'https://wa.me/919845072310?text=Hi%20hjot%20team%2C%20I%20would%20like%20to%20book%20a%20smart%20home%20consultation%20in%20Bengaluru.',
+    'https://wa.me/919741492962?text=Hi%20hjot%20team%2C%20I%20would%20like%20to%20book%20a%20smart%20home%20consultation%20in%20Bengaluru.',
   email: 'hemanthjogheesan@gmail.com',
   addressLine1: '#319, Shivanapura',
   addressLine2: 'Nelamangala, Bengaluru, Karnataka 560038',

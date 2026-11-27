@@ -275,7 +275,7 @@ export function EnquiryPage({preselectedItems, onClearPreselected}: EnquiryPageP
                     required
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    placeholder="+91 98450 00000"
+                    placeholder="+91 9741492962"
                     className={`w-full px-3.5 py-2.5 text-sm rounded-lg bg-[#0B0C0E] border text-[#F4F4F0] placeholder:text-[#6E7480] focus:outline-none focus:border-[#E5A93C] tabular-nums ${
                       errors.phone ? 'border-red-500' : 'border-white/12'
                     }`}
