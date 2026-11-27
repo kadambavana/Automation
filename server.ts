@@ -196,9 +196,12 @@ async function startServer() {
     ).replace(/\s+/g, '');
 
     if (gmailUser && gmailAppPassword) {
-      try {
+      const sendViaPort = async (port: number) => {
         const transporter = nodemailer.createTransport({
-          service: 'gmail',
+          host: 'smtp.gmail.com',
+          port,
+          secure: port === 465,
+          requireTLS: port === 587,
           connectionTimeout: 8000,
           greetingTimeout: 8000,
           socketTimeout: 10000,
@@ -216,6 +219,19 @@ async function startServer() {
           text: textBody,
           html: htmlBody,
         });
+      };
+
+      try {
+        try {
+          await sendViaPort(465);
+        } catch (firstErr) {
+          const code = (firstErr as {code?: string})?.code;
+          // If auth failed on 465, don't retry 587 with the same credentials; otherwise try 587 STARTTLS
+          if (code === 'EAUTH') {
+            throw firstErr;
+          }
+          await sendViaPort(587);
+        }
 
         res.json({
           ok: true,
@@ -227,8 +243,23 @@ async function startServer() {
         });
         return;
       } catch (err) {
-        const errMessage = err instanceof Error ? err.message : 'Gmail SMTP connection failed';
-        console.error(`Failed to send Gmail quote email for ${referenceId}:`, errMessage);
+        const mailErr = err as {
+          code?: string;
+          responseCode?: number;
+          message?: string;
+        };
+        const safeCode = mailErr?.code || 'UNKNOWN';
+        const safeResponseCode = mailErr?.responseCode || null;
+        console.error(
+          `Failed to send Gmail quote email for ${referenceId}:`,
+          safeCode,
+          safeResponseCode,
+          mailErr?.message || 'Unknown error',
+        );
+        const reason =
+          safeResponseCode === 534 || safeResponseCode === 535 || safeCode === 'EAUTH'
+            ? 'gmail_app_password_required'
+            : 'gmail_delivery_failed';
         res.json({
           ok: true,
           referenceId,
@@ -236,7 +267,7 @@ async function startServer() {
           submittedAtIso,
           recipientEmail,
           emailed: false,
-          reason: 'gmail_delivery_failed',
+          reason,
         });
         return;
       }
