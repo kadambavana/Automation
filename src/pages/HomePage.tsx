@@ -66,7 +66,7 @@ export function HomePage({onNavigate, onSelectCategory}: HomePageProps) {
               <p className="text-base sm:text-lg text-[#A1A6B0] leading-relaxed max-w-xl">
                 hjot designs, wires, and commissions local-first home automation for apartments and
                 villas across Bengaluru—uniting lighting, climate, curtains, and biometric security
-                into one calm system.
+                into one calm system.now control you home appliances from your car android system seamlessly,Have your geyser or AC on before you reach home 
               </p>
 
               <div className="flex flex-wrap items-center gap-4 pt-2">
