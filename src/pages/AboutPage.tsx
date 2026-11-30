@@ -77,11 +77,11 @@ export function AboutPage({onNavigate}: AboutPageProps) {
           <div className="p-6 rounded-xl bg-[#13151A] border border-white/[0.08] space-y-3">
             <ShieldCheck className="w-5 h-5 text-[#E5A93C]" strokeWidth={1.75} />
             <h2 className="font-display text-lg font-semibold text-[#F4F4F0]">
-              2-Year Workmanship Warranty
+              1-Year Workmanship Warranty
             </h2>
             <p className="text-sm text-[#A1A6B0] leading-relaxed">
-              Beyond manufacturer OEM hardware warranties (1–3 years), hjot covers all wiring
-              terminations, hub configuration, and scene programming with a full 2-year installation
+              Beyond manufacturer OEM hardware warranties (1 year), hjot covers all wiring
+              terminations, hub configuration, and scene programming with a full 1-year installation
               warranty at zero labor cost.
             </p>
           </div>
@@ -93,7 +93,7 @@ export function AboutPage({onNavigate}: AboutPageProps) {
             </h2>
             <p className="text-sm text-[#A1A6B0] leading-relaxed">
               If a router is swapped, an inverter trips, or a panel needs recalibration, our
-              diagnostics desk troubleshoots remotely within 2 hours and dispatches an engineer
+              diagnostics desk troubleshoots remotely within  and dispatches an engineer
               on-site within 24 business hours.
             </p>
           </div>

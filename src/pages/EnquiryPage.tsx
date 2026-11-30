@@ -11,23 +11,18 @@ interface EnquiryPageProps {
 const PROPERTY_TYPES = ['Apartment', 'Villa', 'Commercial'] as const;
 const PROJECT_STAGES = ['New Construction', 'Renovation', 'Existing Home'] as const;
 const BUDGET_RANGES = [
-  'Under ₹75,000',
-  '₹75,000 – ₹1.5 Lakh',
-  '₹1.5 Lakh – ₹3.5 Lakh',
-  '₹3.5 Lakh – ₹7 Lakh',
-  '₹7 Lakh+',
+  '1 BHK - ₹49,000',
+  '2 BHK - ₹59000',
+  '3 BHK - ₹69000',
+  '4 BHK - ₹89000',
 ];
 
 const INTEREST_OPTIONS = [
-  'Smart Switches & Lighting Control',
-  'Smart Locks & Video Doorbells',
-  'Climate, AC & Fan Automation',
-  'Motorized Curtains & Blinds',
-  'Motion, Presence & Security Sensors',
-  'Voice & Local Intranet Hub',
-  '2BHK / 3BHK Turnkey Bundle',
-  'Home Assessment & Wiring Consultation',
-  'Annual Maintenance & Support (AMC)',
+  '1BHK -11 lights,3 Fans,1 exhaust fan,1 AC,1 Geyser,1 remote,1 chimney,1 outdoor camera,1 water tank auto fill,1 router  ',
+  '2BHK -14 lights,4 Fans,2 exhaust fan,2 AC,2 Geyser,1 remote,1 chimney,1 outdoor camera,1 water tank auto fill,1 router ',
+  '3BHK -17 lights,5 Fans,3 exhaust fan,3 AC,3 Geyser,1 remote,1 chimney,1 outdoor camera,1 water tank auto fill,1 router',
+  '4BHK -20 lights,6 Fans,4 exhaust fan,4 AC,4 Geyser,1 remote,1 chimney,1 outdoor camera,1 water tank auto fill,1 router',
+  
 ];
 
 interface FormErrors {
@@ -427,11 +422,11 @@ export function EnquiryPage({
                 </p>
                 <p>
                   <span className="font-mono text-[#E5A93C] mr-2">02.</span>
-                  Complimentary site audit or CAD floor-plan review within 48 hours.
+                  Complimentary site audit  review within 48 hours.
                 </p>
                 <p>
                   <span className="font-mono text-[#E5A93C] mr-2">03.</span>
-                  Itemized quote in INR with hardware, wiring, and 2-year warranty breakdown.
+                  Itemized quote in INR with hardware, wiring, and 1-year warranty breakdown.
                 </p>
               </div>
             </div>
@@ -587,7 +582,7 @@ export function EnquiryPage({
               {/* Interested Products / Services */}
               <fieldset className="space-y-3 pt-2 border-t border-white/[0.06]">
                 <legend className="text-sm font-medium text-[#D0D3DA]">
-                  Interested Products &amp; Services
+                   Requited IOT switches &amp; Controls
                 </legend>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   {Array.from(new Set([...preselectedItems, ...INTEREST_OPTIONS])).map((option) => {
