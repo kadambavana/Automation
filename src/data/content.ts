@@ -222,7 +222,7 @@ export const CONTACT_INFO = {
   phoneHref: 'tel:+919741492962',
   whatsappHref:
     'https://wa.me/919741492962?text=Hi%20hjot%20team%2C%20I%20would%20like%20to%20book%20a%20smart%20home%20consultation%20in%20Bengaluru.',
-  email: 'hemanthjogheesan@gmail.com',
+  email: 'hjotautomation@gmail.com',
   addressLine1: '#319, Shivanapura',
   addressLine2: 'Nelamangala, Bengaluru, Karnataka 560038',
   hoursWeekday: 'Monday – Saturday: 9:30 AM – 7:00 PM IST',
