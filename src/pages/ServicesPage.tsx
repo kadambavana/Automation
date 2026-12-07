@@ -1,17 +1,62 @@
-import {useState} from 'react';
-import {ArrowRight, Check} from 'lucide-react';
+import {useMemo, useState} from 'react';
+import {ArrowRight, Check, Loader2, Play} from 'lucide-react';
 import {PageId} from '../types';
 import {AUTOMATION_SCENES, SERVICE_PILLARS} from '../data/content';
 import {FaqSection} from '../components/FaqSection';
+import {useHomeAssistant} from '../context/HomeAssistantContext';
+import {useAuth} from '../context/AuthContext';
 
 interface ServicesPageProps {
   onNavigate: (page: PageId) => void;
+  onNotify?: (payload: {title: string; description: string}) => void;
 }
 
-export function ServicesPage({onNavigate}: ServicesPageProps) {
+export function ServicesPage({onNavigate, onNotify}: ServicesPageProps) {
   const [activeSceneId, setActiveSceneId] = useState<string>(AUTOMATION_SCENES[0].id);
+  const [triggeringSceneId, setTriggeringSceneId] = useState<string | null>(null);
+  const [sceneFeedback, setSceneFeedback] = useState<string | null>(null);
+  const {status, entities, callService} = useHomeAssistant();
+  const {user} = useAuth();
+  const canRunAutomations = Boolean(
+    user && user.role !== 'viewer' && user.features.canEditAutomations,
+  );
+
   const activeScene =
     AUTOMATION_SCENES.find((scene) => scene.id === activeSceneId) ?? AUTOMATION_SCENES[0];
+
+  const liveSceneEntities = useMemo(() => {
+    return Object.values(entities).filter((e) => e.entity_id.startsWith('scene.'));
+  }, [entities]);
+
+  const matchedLiveScene = useMemo(() => {
+    if (liveSceneEntities.length === 0) return null;
+    const needle = activeScene.name.toLowerCase();
+    return (
+      liveSceneEntities.find((e) => {
+        const friendly = String(e.attributes.friendly_name ?? '').toLowerCase();
+        return (
+          e.entity_id.toLowerCase().includes(needle) ||
+          friendly.includes(needle)
+        );
+      }) ?? null
+    );
+  }, [liveSceneEntities, activeScene.name]);
+
+  const handleTriggerLiveScene = async (entityId: string, label: string) => {
+    setTriggeringSceneId(entityId);
+    setSceneFeedback(null);
+    try {
+      await callService('scene', 'turn_on', undefined, {entity_id: entityId});
+      onNotify?.({
+        title: `${label} Activated`,
+        description: `Triggered ${entityId} via Home Assistant.`,
+      });
+    } catch (err) {
+      setSceneFeedback(err instanceof Error ? err.message : 'Unable to trigger scene.');
+    } finally {
+      setTriggeringSceneId(null);
+    }
+  };
 
   return (
     <div className="py-12 lg:py-16">
@@ -166,14 +211,43 @@ export function ServicesPage({onNavigate}: ServicesPageProps) {
                 </h3>
                 <p className="text-sm text-[#A1A6B0]">{activeScene.summary}</p>
               </div>
-              <button
-                type="button"
-                onClick={() => onNavigate('enquiry')}
-                className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold text-[#F4F4F0] border border-white/15 hover:border-[#E5A93C]/60 hover:text-[#E5A93C] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                Customize this scene for my home
-              </button>
+              <div className="flex flex-wrap items-center gap-3 shrink-0">
+                {status === 'CONNECTED' && matchedLiveScene && canRunAutomations && (
+                  <button
+                    type="button"
+                    disabled={triggeringSceneId === matchedLiveScene.entity_id}
+                    onClick={() =>
+                      handleTriggerLiveScene(
+                        matchedLiveScene.entity_id,
+                        String(matchedLiveScene.attributes.friendly_name ?? activeScene.name),
+                      )
+                    }
+                    className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-[#0B0C0E] bg-[#E5A93C] hover:bg-[#EEB955] disabled:opacity-60 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    {triggeringSceneId === matchedLiveScene.entity_id ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <Play className="w-3.5 h-3.5" />
+                    )}
+                    Run {String(matchedLiveScene.attributes.friendly_name ?? activeScene.name)}
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => onNavigate('enquiry')}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold text-[#F4F4F0] border border-white/15 hover:border-[#E5A93C]/60 hover:text-[#E5A93C] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  Customize this scene for my home
+                </button>
+              </div>
             </div>
+
+            {sceneFeedback && (
+              <p role="alert" className="text-xs text-red-300 bg-red-500/10 border border-red-500/25 rounded-lg px-3.5 py-2">
+                {sceneFeedback}
+              </p>
+            )}
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {activeScene.actions.map((action) => (

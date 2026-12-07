@@ -1,4 +1,4 @@
-export type PageId = 'home' | 'products' | 'services' | 'about' | 'enquiry' | 'contact';
+export type PageId = 'home' | 'products' | 'services' | 'about' | 'enquiry' | 'contact' | 'users';
 
 export type CompatibilityProtocol = 'Wi-Fi' | 'Zigbee' | 'Intranet' | 'Alexa' | 'Google Home';
 

@@ -3,10 +3,13 @@ import {PageId, ProductCategory} from '../types';
 import {SERVICE_PILLARS, TESTIMONIALS, VALUE_PROPOSITIONS} from '../data/content';
 import {SafeImage} from '../components/SafeImage';
 import {FaqSection} from '../components/FaqSection';
+import {LiveHomeControlSection} from '../components/LiveHomeControlSection';
+import {useHomeAssistant} from '../context/HomeAssistantContext';
 
 interface HomePageProps {
   onNavigate: (page: PageId) => void;
   onSelectCategory: (category: ProductCategory) => void;
+  onNotify?: (payload: {title: string; description: string}) => void;
 }
 
 const FEATURED_CATEGORIES: {
@@ -46,7 +49,10 @@ const FEATURED_CATEGORIES: {
   },
 ];
 
-export function HomePage({onNavigate, onSelectCategory}: HomePageProps) {
+export function HomePage({onNavigate, onSelectCategory, onNotify}: HomePageProps) {
+  const {status, entities} = useHomeAssistant();
+  const syncedEntityCount = Object.keys(entities).length;
+
   return (
     <div>
       {/* 1. Hero Section */}
@@ -117,7 +123,9 @@ export function HomePage({onNavigate, onSelectCategory}: HomePageProps) {
                     </p>
                   </div>
                   <span className="font-mono text-xs text-[#D0D3DA] tabular-nums">
-                    Local LAN · 2700K Scene
+                    {status === 'CONNECTED'
+                      ? `MagicDNS Live · ${syncedEntityCount} Entities`
+                      : 'Local LAN · 2700K Scene'}
                   </span>
                 </div>
               </div>
@@ -147,6 +155,9 @@ export function HomePage({onNavigate, onSelectCategory}: HomePageProps) {
           </div>
         </div>
       </section>
+
+      {/* Live Home Assistant Controls via Tailscale MagicDNS */}
+      <LiveHomeControlSection onNotify={onNotify} />
 
       {/* 2. Featured Smart Home Categories */}
       <section className="py-16 lg:py-20 border-b border-white/[0.08] bg-[#0E1014]">
